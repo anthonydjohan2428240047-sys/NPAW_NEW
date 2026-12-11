@@ -4,8 +4,10 @@ import { useForm } from "react-hook-form";
 import { useState } from "react";
 import loginSchema from "./schemas/login.schemas";
 import http from "../../utils/http"; // Sesuaikan lokasi file http kamu
+import { useNavigate } from "react-router";
 
 const Login = () => {
+  const navigate = useNavigate();
   const [isSubmit, setIsSubmit] = useState(false);
   const [message, setMessage] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
@@ -31,12 +33,16 @@ const Login = () => {
         password: data.password,
       });
 
-      if (response.status === 200 || response.status === 201) {
-        setIsSuccess(true);
-        setMessage("Login Berhasil!");
-
-        console.log(response.data);
+      if (response.status === 200) {
+        localStorage.setItem("paw2-auth",response.data?.data?.access_token)
+        //paw2 -user
+        localStorage.setItem("paw2-user",JSON.stringify(response.data?.data?.user))
+        navigate('/home')
+    
+        
       }
+        console.log(response.data);
+      
 
     } catch (error) {
       console.error("LOGIN ERROR:", error);
@@ -111,12 +117,12 @@ const Login = () => {
               {isSubmit ? (
                 <span className="loading loading-spinner loading-xs"></span>
               ) : (
-                "Buat Akun"
+                "Login"
               )}
             </button>
 
             <button type="reset" className="btn btn-outline">
-              Login
+              Hapus
             </button>
 
             {message && (
