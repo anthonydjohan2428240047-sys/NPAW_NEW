@@ -4,14 +4,36 @@ import about from "../pages/about/about";
 import login from "../pages/login/login";
 import PublicLayout from "../layouts/PublicLayout";
 import ProtectedLayout from "../layouts/ProtectedLayout";
+import http from "../utils/http";
 
 const router = createBrowserRouter([
   {
+    id: 'root-user',
     path:'/',
+    loader:async()=>{
+      const token =localStorage.getItem('paw2-auth')
+
+      if(!token){
+        throw redirect('/')
+      }
+      const currentUser= localStorage.getItem('paw2-user')
+
+      return {
+        token,
+        currentUser: JSON.parse(currentUser)
+      }
+    },
     Component: ProtectedLayout,
     children:[
       {
         path:'/home',
+        loader:async()=>{
+          const response=await http.get('/fakultas')
+          
+          console.log(response.data)
+
+          return response.data.data
+        },
         lazy: async () => {
           const module = await import("../pages/home/home");
 
